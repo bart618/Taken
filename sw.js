@@ -1,5 +1,5 @@
 // Verhoog dit nummer na elke wijziging aan de app, dan halen alle apparaten de nieuwe versie op.
-const VERSION = "v15";
+const VERSION = "v17";
 const CACHE = "taken-" + VERSION;
 const SHELL = [
   "./",
