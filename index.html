@@ -53,6 +53,15 @@ h1{font-family:Sora,"Rethink Sans",system-ui,sans-serif;font-weight:600;font-siz
 .count small .wk{font-weight:600;color:var(--tea)}
 .sync{font:inherit;font-size:12.5px;color:var(--pink);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .sync:hover{color:var(--off)}
+@media (max-width:600px){
+  /* kop overal even hoog: vaste twee regels onder de titel, telling en status elk op een eigen regel */
+  .today{height:3em;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .today strong{line-height:1}
+  .meter .count{flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meter .sync{flex-basis:100%;text-align:right;line-height:1.4}
+}
+.sync.static{text-decoration:none;cursor:default}.sync.static:hover{color:var(--pink)}
+.sync:disabled{opacity:.6;cursor:default}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(20,10,22,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .modal[hidden]{display:none}
 .mbox{background:var(--panel);color:var(--text);border-radius:14px;max-width:400px;width:100%;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
@@ -315,7 +324,8 @@ textarea{display:block;width:100%;max-width:72ch;font:inherit;font-size:14px;pad
 .dssrc span{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 .dssrc i{width:8px;height:8px;border-radius:50%;background:var(--done)}
 .dssrc i.x{background:var(--lateText)}
-.dsgrid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+.dsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.dslet{border-left:4px solid var(--lateText)}
 .dscol{display:flex;flex-direction:column;gap:18px;min-width:0}
 .dsp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
 .dsp h3{font-family:Sora,"Rethink Sans",system-ui,sans-serif;font-weight:600;font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -399,11 +409,19 @@ textarea{display:block;width:100%;max-width:72ch;font:inherit;font-size:14px;pad
 :root{--plc-new:#9C93A6;--plc-pro:#CF9FC8;--plc-vst:#8E5A94;--plc-ond:#57305C;--plc-won:#A9BD3E;--plc-lost:#D8CCD6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--plc-new:#8C8496;--plc-vst:#B07DB6;--plc-ond:#E7CDE3;--plc-won:#C4D767;--plc-lost:#55465A}}
 :root[data-theme="dark"]{--plc-new:#8C8496;--plc-vst:#B07DB6;--plc-ond:#E7CDE3;--plc-won:#C4D767;--plc-lost:#55465A}
-.plbtn{background:var(--pink);color:var(--jag)}
+.appnav{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--aub2);flex:none}
+.nvb{position:relative;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--off);border:0;border-radius:999px;padding:6px 15px;min-height:34px;cursor:pointer}
+.nvb[hidden]{display:none}
+.nvb:hover{background:rgba(255,255,255,.1)}
+.nvb[aria-current="page"]{background:var(--tea);color:var(--jag)}
+.nvb:focus-visible{outline:2px solid var(--off);outline-offset:2px}
+.dshead .appnav{margin-left:auto}
+@media (max-width:600px){.meter .appnav{order:4;flex-basis:100%;margin-top:4px}.appnav{display:flex}.appnav .nvb{flex:1;padding:6px 8px}.dshead .appnav{flex-basis:100%}.plhd{flex-basis:100%;flex-wrap:wrap}.plhd .appnav{order:-1}}
 .plhd{display:flex;gap:8px;align-items:center}
 .plhd .act{background:transparent;color:var(--off);border-color:var(--pink)}
 .plhd .act:disabled{opacity:.6}
-.plkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.plkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.plkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .plk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .plk span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--muted)}
 .plk b{font-family:Sora,"Rethink Sans",system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -414,6 +432,7 @@ textarea{display:block;width:100%;max-width:72ch;font:inherit;font-size:14px;pad
 .plfil select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
 .plfil .fb i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .plfil .fb[aria-pressed="false"]{opacity:.5}
+.plfil .plall{font-weight:600;border-style:dashed}
 .plgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
 .plchart{min-height:240px}
 .plchart svg{display:block}
@@ -455,8 +474,7 @@ textarea{display:block;width:100%;max-width:72ch;font:inherit;font-size:14px;pad
       <div class="count" id="count">0 <small>taken open</small></div>
       <div class="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="100" id="barwrap"><span id="bar"></span></div>
       <button type="button" class="sync" id="sync">Opgeslagen op dit apparaat</button>
-      <button type="button" class="dsbtn" id="dsbtn" hidden aria-haspopup="dialog">Dagstart<span class="dsdot" id="dsdot" hidden></span></button>
-      <button type="button" class="dsbtn plbtn" id="plbtn" hidden aria-haspopup="dialog">Pipeline</button>
+      <nav class="appnav" aria-label="Onderdelen"><button type="button" class="nvb" id="navtaken" data-nav="taken" aria-current="page">Taken</button><button type="button" class="nvb" id="dsbtn" data-nav="ds" hidden>Dagstart<span class="dsdot" id="dsdot" hidden></span></button><button type="button" class="nvb" id="plbtn" data-nav="pl" hidden>Pipeline</button></nav>
     </div>
   </div>
 </header>
@@ -939,8 +957,7 @@ const dsDue=s=>{if(!s)return"geen datum";const d=pd(s);return DAGEN[d.getDay()].
 const dsTask=id=>state.tasks.find(t=>t.id===id&&!t.del);
 function dsItems(){const v=(DS&&DS.voorstel)||{};return[...(v.afvinken||[]).map(x=>({...x,soort:"A"})),...(v.schuiven||[]).map(x=>({...x,soort:"S"})),...(v.toevoegen||[]).map(x=>({...x,soort:"T"}))]}
 function dsUsable(x){if(x.soort==="T")return"";const t=dsTask(x.id);if(!t)return"taak niet meer gevonden";if(x.soort==="A"&&t.done)return"al afgevinkt";return""}
-const dsBelOpen=()=>{const b=DS&&DS.bellen;return !!b&&(b.items||[]).some(x=>!(b.uitkomsten||{})[x.id])};
-const dsOpen=()=>!!DS&&DS.datum===isoDag(today())&&((!DS.verwerkt&&dsItems().some(x=>!dsUsable(x)))||dsBelOpen());
+const dsOpen=()=>!!DS&&DS.datum===isoDag(today())&&(!DS.verwerkt&&dsItems().some(x=>!dsUsable(x)));
 function dsBadge(){const b=document.getElementById("dsbtn");b.hidden=!DS;const o=dsOpen();document.getElementById("dsdot").hidden=!o;b.setAttribute("aria-label",o?"Dagstart, er staan nieuwe voorstellen klaar":"Dagstart")}
 async function loadDagstart(){
   if(window.DAGSTART_PREVIEW){DS=DS||window.DAGSTART_PREVIEW;dsBadge();return}
@@ -971,29 +988,33 @@ function dsRow(x,done){
 }
 function dsGroup(code,naam,items,leeg,done){return `<div class="dsg"><h4><b>${code}</b>${naam}</h4>${items.length?items.map(x=>dsRow(x,done)).join(""):`<p class="dsleeg">${leeg}</p>`}</div>`}
 function dsRender(){
-  const head=sub=>`<div class="dshead"><div><h2 id="ds-h">Dagstart</h2><p>${sub}</p></div><button type="button" class="dsgo" id="dsclose">Naar mijn taken</button></div>`;
-  if(!DS){DSI.innerHTML=head("Nog niets klaargezet")+`<div class="dsbody"><p class="dsmsg info">Er staat nog geen Dagstart klaar. Die wordt elke werkdag vroeg in de ochtend gemaakt.</p></div>`;return}
+  const head=(sub,count,bar,slot)=>vHead({id:"ds-h",title:"Dagstart",sub,count,bar:bar||0,barLabel:"Verwerkte voorstellen",slot:slot||"",cur:"ds"});
+  if(!DS){DSI.innerHTML=head("Er staat nog niets klaar.",`0 <small>voorstellen</small>`,0,`<span class="sync static">Wordt elke werkdag vroeg gemaakt</span>`)+`<div class="dsbody"><p class="dsmsg info">Er staat nog geen Dagstart klaar. Die wordt elke werkdag vroeg in de ochtend gemaakt.</p></div>`;return}
   const v=DS.voorstel||{},done=!!DS.verwerkt,items=dsItems(),oud=DS.datum!==isoDag(today());
   const tag=(s,k)=>s?` <span class="dstag${k?" "+k:""}">${esc(s)}</span>`:"";
-  const agenda=(DS.agenda||[]).map(dag=>`<div class="dsday">${esc(dag.dag)}</div><ul class="dsag">${(dag.items||[]).map(a=>`<li${a.voorbij?' class="past"':""}><time>${esc(a.tijd)}</time><div><div class="t">${esc(a.titel)}</div>${a.info||a.tag?`<div class="m">${esc(a.info||"")}${tag(a.tag)}</div>`:""}</div></li>`).join("")}</ul>`).join("")||'<p class="dsleeg">Geen afspraken.</p>';
   const o=DS.outreach,f=DS.fireflies;
   const n=items.length;
-  let h=head(`${esc(dsDatum(DS.datum))}${DS.bijgewerkt?" · bijgewerkt om "+esc(DS.bijgewerkt):""}`)+'<div class="dsbody">';
+  const nOpen=items.filter(x=>!dsUsable(x)).length,nDone=done?(DS.verwerkt.codes||[]).length:0;
+  const dsDag=dsDatum(DS.datum);
+  let h=head(`Je Dagstart van <strong>${esc(dsDag.charAt(0).toUpperCase()+dsDag.slice(1))}</strong>.`,
+    done?`${nDone} <small>van ${n} ${n===1?"voorstel":"voorstellen"} verwerkt</small>`:`${nOpen} <small>${nOpen===1?"voorstel":"voorstellen"} klaar om te verwerken</small>`,
+    done&&n?nDone/n*100:0,
+    `<span class="sync static">${DS.bijgewerkt?"Gemaakt om "+esc(DS.bijgewerkt):"Gemaakt vanochtend"}</span>`)+'<div class="dsbody">';
   if(oud)h+=`<p class="dsmsg info">Dit is de Dagstart van ${esc(dsDatum(DS.datum))}. Die van vandaag staat nog niet klaar.</p>`;
   h+=`<div class="dssrc" aria-label="Bronnen">${(DS.bronnen||[]).map(b=>`<span><i${b.ok?"":' class="x"'}></i>${esc(b.n)}${b.fout?": "+esc(b.fout):""}</span>`).join("")}</div>`;
-  h+=`<div class="dsgrid"><div class="dscol"><section class="dsp"><h3>Agenda</h3>${agenda}</section></div><div class="dscol">`;
-  h+=dsBellen();
+  if((v.letop||[]).length)h+=`<section class="dsp dslet" aria-label="Let op"><h3>Let op <small>${v.letop.length} ${v.letop.length===1?"punt":"punten"}</small></h3><ul class="dsnote">${v.letop.map(l=>`<li${l.ernst==="hoog"?' class="hoog"':""}>${esc(l.tekst)}</li>`).join("")}</ul></section>`;
   h+=`<section class="dsp" aria-label="Takenvoorstel"><h3>Takenvoorstel <small>Daily Tasks${done?"":" · vink uit wat je niet wilt"}</small></h3>`;
   if(done)h+=`<p class="dsmsg ok">Verwerkt om ${esc(new Date(DS.verwerkt.ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}))}: ${(DS.verwerkt.codes||[]).length} van ${n} voorstellen staan in je takenlijst.</p>`;
   h+=dsGroup("A","Afvinken",(v.afvinken||[]).map(x=>({...x,soort:"A"})),"Niets af te vinken.",done)
     +dsGroup("S","Schuiven",(v.schuiven||[]).map(x=>({...x,soort:"S"})),"Niets te schuiven.",done)
     +dsGroup("T","Toevoegen",(v.toevoegen||[]).map(x=>({...x,soort:"T"})),"Geen nieuwe taken.",done);
-  if((v.letop||[]).length)h+=`<div class="dsg"><h4><b>!</b>Let op</h4><ul class="dsnote">${v.letop.map(l=>`<li${l.ernst==="hoog"?' class="hoog"':""}>${esc(l.tekst)}</li>`).join("")}</ul></div>`;
   if(!done&&n)h+=`<div class="dsbar"><span id="dscount"></span><button type="button" class="dsapply" id="dsapply">Verwerk</button></div>`;
   h+=`</section>`;
+  if(o||f)h+=`<div class="dsgrid">`;
   if(o){h+=`<section class="dsp" aria-label="Prospects"><h3>Prospects <small>Daily OutReach</small></h3>${o.melding?`<p class="dsmsg${o.ok?" ok":""}">${esc(o.melding)}</p>`:""}<div class="dspros">${(o.items||[]).map(p=>`<article class="dspro"><b>${esc(p.naam)}</b><span class="m">${esc(p.meta||"")}</span>${p.contact?`<span class="m">${esc(p.contact)}</span>`:""}<span class="m">${esc(p.mail||"")}${tag(p.mailstatus,p.mailok?"ok":"bad")}</span>${p.haakje?`<span class="h">${esc(p.haakje)}${p.link?` <a href="${esc(p.link)}" target="_blank" rel="noopener">Bron</a>`:""}</span>`:""}</article>`).join("")}</div></section>`}
   if(f){h+=`<section class="dsp" aria-label="Fireflies check"><h3>Fireflies check <small>Fireflies vs Twenty${f.datum?" · "+esc(dsDatum(f.datum)):""}</small></h3><p class="dsmsg${f.ok?" ok":""}">${esc(f.conclusie||"")}</p><div class="dstbl"><table><thead><tr><th>Wanneer</th><th>Meeting</th><th>In Twenty</th></tr></thead><tbody>${(f.rijen||[]).map(r=>`<tr><td>${esc(r.wanneer)}</td><td>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.meeting)}</a>`:esc(r.meeting)}</td><td>${r.status==="verwerkt"?`<span class="dstag ok">verwerkt</span> ${esc(r.twenty||"")}`:r.status==="ontbreekt"?'<span class="dstag bad">ontbreekt</span>':esc(r.status||"")}</td></tr>`).join("")}</tbody></table></div></section>`}
-  h+=`</div></div></div>`;
+  if(o||f)h+=`</div>`;
+  h+=`</div>`;
   DSI.innerHTML=h;dsCount();
 }
 function dsCount(){const b=document.getElementById("dsapply");if(!b)return;const n=DSI.querySelectorAll("input[data-code]:checked:not(:disabled)").length;b.disabled=!n;b.textContent=n?`Verwerk ${n} ${n===1?"wijziging":"wijzigingen"}`:"Niets geselecteerd";document.getElementById("dscount").textContent=n?"Komt direct in je takenlijst":"Vink aan wat je wilt verwerken"}
@@ -1010,55 +1031,10 @@ function dsApply(){
   toast(`${n} ${n===1?"wijziging":"wijzigingen"} verwerkt in je takenlijst`,()=>{state.tasks=prev;save();render();DS.verwerkt=null;dsPersist();dsRender();dsBadge()});
 }
 
-/* Bellijst: 4 belsuggesties per dag, met Gebeld / Geen gehoor / Niet gebeld */
-const BELSOORT={bestaand:"Bestaand",opvolgen:"Opvolgen",nieuw:"Nieuw"};
-const BELSTATUS={gebeld:"Gebeld",geen_gehoor:"Geen gehoor, komt over 2 werkdagen terug",niet:"Niet gebeld, staat morgen weer op de lijst"};
-let belNote=null;
-function dsBellen(){
-  const b=DS.bellen;if(!b)return"";const u=b.uitkomsten||{},it=b.items||[];
-  const klaar=it.filter(x=>u[x.id]).length;
-  let h=`<section class="dsp" aria-label="Bellen vandaag"><h3>Bellen vandaag <small>${klaar} van ${it.length} afgerond</small></h3>`;
-  if(b.melding)h+=`<p class="dsmsg info">${esc(b.melding)}</p>`;
-  if(!it.length)return h+'<p class="dsleeg">Vandaag geen belsuggesties.</p></section>';
-  h+='<div class="dsbel">'+it.map(x=>{
-    const r=u[x.id];
-    let act;
-    if(belNote===x.id){const k=esc(x.id),wk=new Date();wk.setDate(wk.getDate()+7);
-      act=`<div class="dsbn" data-belform="${k}"><label class="m" for="bn-${k}">Wat is er besproken?</label><textarea id="bn-${k}" data-belnote="${k}"></textarea>
-      <div class="rad" role="radiogroup" aria-label="Wat gebeurt er nu?"><label><input type="radio" name="bv-${k}" value="cyclus" checked> Alleen notitie, terug in de gewone belcyclus</label><label><input type="radio" name="bv-${k}" value="opvolgen"> Opvolgen: taak in Twenty</label></div>
-      <div class="fu" data-belfu="${k}" hidden><label class="m" for="ba-${k}">Wat moet er gebeuren?</label><input type="text" id="ba-${k}" data-belactie="${k}" placeholder="Bijvoorbeeld: offerte sturen, demo plannen"><label class="m" for="bd-${k}">Wanneer?</label><input type="date" id="bd-${k}" data-beldatum="${k}" value="${isoDag(wk)}"></div>
-      <div class="dsbk"><button type="button" class="pri" data-belsave="${k}">Opslaan</button><button type="button" data-belcancel="1">Annuleren</button></div></div>`}
-    else if(r)act=`<div class="dsbs"><span class="dstag${r.status==="gebeld"?" ok":r.status==="niet"?" bad":""}">${esc(BELSTATUS[r.status]||r.status)}</span>${r.status==="gebeld"?(r.vervolg==="opvolgen"?`<span class="dstag">Opvolgen ${esc(dsDue(r.datum))}${r.actie?": "+esc(r.actie):""}</span>`:'<span class="dstag ok">terug in de cyclus</span>'):""}${r.notitie?`<span class="m">${esc(r.notitie)}</span>`:""}<button type="button" data-belundo="${esc(x.id)}">Wijzig</button></div>`;
-    else act=`<div class="dsbk"><button type="button" class="pri" data-bel="gebeld" data-id="${esc(x.id)}">Gebeld</button><button type="button" data-bel="geen_gehoor" data-id="${esc(x.id)}">Geen gehoor</button><button type="button" data-bel="niet" data-id="${esc(x.id)}">Niet gebeld</button></div>`;
-    return `<article class="dsbc${r?" klaar":""}"><div class="top"><div><b>${esc(x.naam)}</b><div class="m">${esc([x.functie,x.bedrijf].filter(Boolean).join(", "))}</div></div><span class="dssoort ${esc(x.soort)}">${esc(BELSOORT[x.soort]||x.soort)}</span></div>`
-      +(x.tel?`<a class="dstel" href="tel:${esc(String(x.tel).replace(/[^+\d]/g,""))}">${esc(x.tel)}</a>`:'<span class="m">Geen telefoonnummer in Twenty</span>')
-      +(x.waarom?`<span class="w">${esc(x.waarom)}</span>`:"")
-      +(x.laatste?`<span class="m">${esc(x.laatste)}</span>`:"")
-      +(x.sinds&&x.sinds!==DS.datum?`<span class="m">Staat op de lijst sinds ${esc(dsDue(x.sinds))}</span>`:"")
-      +act+`</article>`}).join("")+'</div></section>';
-  return h;
-}
-function belSet(id,status,notitie,extra){
-  const b=DS.bellen;b.uitkomsten=b.uitkomsten||{};
-  if(status)b.uitkomsten[id]=Object.assign({status,notitie:notitie||"",ts:Date.now()},extra||{});else delete b.uitkomsten[id];
-  belNote=null;dsPersist();dsRender();dsBadge();
-  if(status){const x=(b.items||[]).find(i=>i.id===id);toast(`${x?x.naam:"Contact"}: ${status==="gebeld"?"gebeld":status==="geen_gehoor"?"geen gehoor":"niet gebeld"}`)}
-}
-DSI.addEventListener("click",e=>{const c=s=>e.target.closest(s);let b;
-  if(b=c("[data-bel]")){const id=b.dataset.id;if(b.dataset.bel==="gebeld"){belNote=id;dsRender();const t=DSI.querySelector(`[data-belnote="${CSS.escape(id)}"]`);if(t)t.focus()}else belSet(id,b.dataset.bel);return}
-  if(b=c("[data-belsave]")){const id=b.dataset.belsave,q=a=>DSI.querySelector(`[${a}="${CSS.escape(id)}"]`),t=q("data-belnote"),f=q("data-belform");
-    const v=(f.querySelector("input[type=radio]:checked")||{}).value||"cyclus";const extra={vervolg:v};
-    if(v==="opvolgen"){const d=q("data-beldatum");if(!d.value){d.setAttribute("aria-invalid","true");d.focus();toast("Kies een datum voor de opvolging");return}extra.actie=q("data-belactie").value.trim();extra.datum=d.value}
-    belSet(id,"gebeld",t?t.value.trim():"",extra);return}
-  if(c("[data-belcancel]")){belNote=null;dsRender();return}
-  if(b=c("[data-belundo]")){belSet(b.dataset.belundo,null);return}
-});
-function dsShow(){dsRender();DSE.hidden=false;document.body.style.overflow="hidden";DSE.scrollTop=0;const c=document.getElementById("dsclose");if(c)c.focus()}
+function dsShow(){dsRender();DSE.hidden=false;document.body.style.overflow="hidden";DSE.scrollTop=0;const c=DSI.querySelector(".nvb[aria-current]");if(c)c.focus()}
 function dsHide(){DSE.hidden=true;document.body.style.overflow="";document.getElementById("dsbtn").focus()}
-document.getElementById("dsbtn").addEventListener("click",dsShow);
 DSI.addEventListener("click",e=>{if(e.target.closest("#dsclose"))dsHide();else if(e.target.closest("#dsapply"))dsApply()});
-DSI.addEventListener("change",e=>{if(e.target.matches("input[data-code]"))dsCount();
-  if(e.target.matches('.dsbn input[type=radio]')){const f=e.target.closest(".dsbn").querySelector(".fu");f.hidden=e.target.value!=="opvolgen";if(!f.hidden)f.querySelector("input[type=text]").focus()}});
+DSI.addEventListener("change",e=>{if(e.target.matches("input[data-code]"))dsCount()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!DSE.hidden)dsHide()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadDagstart()});
 loadDagstart();
@@ -1113,27 +1089,34 @@ function plHBars(items,attr){
 function plRender(){
   const f=PL.f,act=document.activeElement,actId=act&&PLI.contains(act)?act.id:"",sel=actId==="plq"?[act.selectionStart,act.selectionEnd]:null;
   const tijd=PL.at?new Date(PL.at).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}):"";
-  const head=`<div class="dshead"><div><h2 id="pl-h">Pipeline</h2><p>${PL.busy?"Bezig met ophalen uit Twenty…":tijd?"Live uit Twenty · opgehaald om "+tijd:"Kansen uit Twenty"}</p></div><div class="plhd"><button type="button" class="act" id="plref"${PL.busy?" disabled":""}>Verversen</button><button type="button" class="dsgo" id="plclose">Sluiten</button></div></div>`;
-  if(!PL.rows){PLI.innerHTML=head+`<div class="dsbody">${PL.err?`<p class="dsmsg">${esc(PL.err)}</p>`:`<p class="dsleeg">Kansen ophalen uit Twenty…</p>`}</div>`;return}
+  const head=(count,bar)=>vHead({id:"pl-h",title:"Pipeline",sub:PL.busy?"Bezig met ophalen uit Twenty…":tijd?`Live uit Twenty, opgehaald om <strong>${tijd}</strong>.`:"Kansen live uit Twenty.",count,bar,barLabel:"Deel van de kansen in beeld",slot:`<button type="button" class="sync" id="plref"${PL.busy?" disabled":""}>${PL.busy?"Ophalen…":"Verversen"}</button>`,cur:"pl"});
+  if(!PL.rows){PLI.innerHTML=head(`— <small>kansen</small>`,0)+`<div class="dsbody">${PL.err?`<p class="dsmsg">${esc(PL.err)}</p>`:`<p class="dsleeg">Kansen ophalen uit Twenty…</p>`}</div>`;return}
   const rows=plRows(),open=rows.filter(r=>PLO.includes(r.fase)),late=rows.filter(r=>r.fase==="PROPOSAL"||r.fase==="NEGOTIATING"),won=rows.filter(r=>r.fase==="CLOSED_WON"),lost=rows.filter(r=>r.fase==="CLOSED_LOST");
   const top=open.filter(r=>r.bedrag).sort((a,b)=>b.bedrag-a.bedrag)[0];
   const eigs=[...new Set(PL.rows.map(r=>r.eigenaar))].sort((a,b)=>(a==="Geen eigenaar")-(b==="Geen eigenaar")||a.localeCompare(b,"nl"));
   const opt=(v,t,c)=>`<option value="${esc(v)}"${c===v?" selected":""}>${esc(t)}</option>`;
   const actief=[f.maand?`<button type="button" class="fb" data-plclr="maand">Maand: ${esc(plM(f.maand))} ×</button>`:"",f.eig?`<button type="button" class="fb" data-plclr="eig">Eigenaar: ${esc(f.eig)} ×</button>`:""].join("");
   const filters=`<div class="dsp plfil" aria-label="Filters">
-    <div class="frow"><span class="flabel">Fase</span>${PLF.map(([k,l,c])=>`<button type="button" class="fb" data-plfase="${k}" aria-pressed="${f.fases.includes(k)}"><i style="background:${c}"></i>${l}</button>`).join("")}</div>
+    <div class="frow"><span class="flabel">Fase</span><button type="button" class="fb plall" id="plall">${f.fases.length===PLF.length?"Alles uit":"Alles aan"}</button>${PLF.map(([k,l,c])=>`<button type="button" class="fb" data-plfase="${k}" aria-pressed="${f.fases.includes(k)}"><i style="background:${c}"></i>${l}</button>`).join("")}</div>
     <div class="frow"><span class="flabel">Eigenaar</span><select id="pleig" aria-label="Eigenaar">${opt("","Alle eigenaren",f.eig)}${eigs.map(e=>opt(e,e,f.eig)).join("")}</select>
       <select id="plper" aria-label="Sluitdatum">${[["","Alle sluitdatums"],["dk","Dit kwartaal"],["vk","Volgend kwartaal"],["dj","Dit jaar"],["vj","Volgend jaar"],["ver","Verlopen (nog open)"],["geen","Geen sluitdatum"]].map(([v,t])=>opt(v,t,f.per)).join("")}</select></div>
     <div class="frow"><span class="flabel">Zoeken</span><input type="search" id="plq" value="${esc(f.q)}" placeholder="Kans of bedrijf" aria-label="Zoek op kans of bedrijf"></div>
     <div class="frow"><span class="flabel">Tonen</span><button type="button" class="fb" data-plmaat="bedrag" aria-pressed="${f.maat==="bedrag"}">Bedrag</button><button type="button" class="fb" data-plmaat="aantal" aria-pressed="${f.maat==="aantal"}">Aantal</button><button type="button" class="fb reset" id="plreset">Filters wissen</button>${actief}</div>
   </div>`;
   const wr=won.length+lost.length;
-  const kpis=`<div class="plkpis">
-    <div class="plk"><span>Open pipeline</span><b>${plEur(plSum(open,r=>r.bedrag||0))}</b><small>${open.length} open kansen</small></div>
-    <div class="plk"><span>Voorstel en onderhandeling</span><b>${plEur(plSum(late,r=>r.bedrag||0))}</b><small>${late.length} kansen in de laatste fases</small></div>
-    <div class="plk"><span>Gewonnen</span><b>${plEur(plSum(won,r=>r.bedrag||0))}</b><small>${won.length} gewonnen kansen</small></div>
-    <div class="plk"><span>Winratio</span><b>${wr?Math.round(won.length/wr*100)+"%":"—"}</b><small>gewonnen van ${wr} afgesloten kansen</small></div></div>`;
-  const lead=`<p class="pllead">Open pipeline binnen deze selectie: <b>${plEur(plSum(open,r=>r.bedrag||0))}</b> over <b>${open.length}</b> kansen.${top?` Grootste open kans: <b>${esc(top.naam)}</b> bij ${esc(top.bedrijf)} (${plEur(top.bedrag)}).`:""}</p>`;
+  const pk=(l,v,sub)=>`<div class="plk"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
+  const nk=n=>`${n} ${n===1?"kans":"kansen"}`,fn=k=>plFase(k)[1],aan=k=>f.fases.includes(k);
+  const selOpen=PLO.filter(aan),selLate=["PROPOSAL","NEGOTIATING"].filter(aan);
+  const t1=pk("Open pipeline",selOpen.length?plEur(plSum(open,r=>r.bedrag||0)):"—",
+    !selOpen.length?"geen open fase gekozen":selOpen.length===PLO.length?nk(open.length)+" open":nk(open.length)+" · "+selOpen.map(fn).join(", "));
+  const t2=pk(selLate.length===1?fn(selLate[0]):"Voorstel en onderhandeling",selLate.length?plEur(plSum(late,r=>r.bedrag||0)):"—",
+    !selLate.length?"fase staat uit":selLate.length===2?nk(late.length)+" in de laatste fases":nk(late.length));
+  const t3=pk("Gewonnen",aan("CLOSED_WON")?plEur(plSum(won,r=>r.bedrag||0)):"—",
+    !aan("CLOSED_WON")?"fase staat uit":nk(won.length)+(aan("CLOSED_LOST")&&wr?" · winratio "+Math.round(won.length/wr*100)+"%":""));
+  const t4=pk("Verloren",aan("CLOSED_LOST")?plEur(plSum(lost,r=>r.bedrag||0)):"—",!aan("CLOSED_LOST")?"fase staat uit":nk(lost.length));
+  const kt=t1+t2+t3+t4;
+  const kpis=`<div class="plkpis">${kt}</div>`;
+  const lead=`<p class="pllead">${selOpen.length?`Open pipeline binnen deze selectie: <b>${plEur(plSum(open,r=>r.bedrag||0))}</b> over <b>${open.length}</b> ${open.length===1?"kans":"kansen"}.`:`Binnen deze selectie: <b>${plEur(plSum(rows,r=>r.bedrag||0))}</b> over <b>${rows.length}</b> ${rows.length===1?"kans":"kansen"}.`}${top?` Grootste open kans: <b>${esc(top.naam)}</b> bij ${esc(top.bedrijf)} (${plEur(top.bedrag)}).`:""}</p>`;
   const zonder=plRows({alleMaanden:true}).filter(r=>!r.sluitdatum).length;
   const fr=plRows({alleFases:true});
   const faseItems=PLF.map(([k,l,c])=>{const rs=fr.filter(r=>r.fase===k);return{key:k,label:l,c,v:plSum(rs,plVal),n:rs.length,dim:!f.fases.includes(k)}}).filter(x=>x.n);
@@ -1145,7 +1128,7 @@ function plRender(){
   const vandaag=isoDag(new Date());
   const th=(c,t,cls)=>`<th${cls?` class="${cls}"`:""} aria-sort="${s.col===c?(s.dir>0?"ascending":"descending"):"none"}"><button type="button" data-plsort="${c}">${t}${s.col===c?(s.dir>0?" ↑":" ↓"):""}</button></th>`;
   const tabel=`<div class="dsp"><h3>Kansen <small>${rows.length} van ${PL.rows.length} · totaal ${plEur(plSum(rows,r=>r.bedrag||0))}</small></h3><div class="pltbl"><table><thead><tr>${th("naam","Kans")}${th("bedrijf","Bedrijf")}${th("eigenaar","Eigenaar")}${th("fase","Fase")}${th("bedrag","Bedrag","num")}${th("sluitdatum","Sluitdatum")}${th("startdatum","Start")}</tr></thead><tbody>${sorted.map(r=>{const fz=plFase(r.fase),laat=r.sluitdatum&&r.sluitdatum<vandaag&&PLO.includes(r.fase);return`<tr><td>${esc(r.naam)}</td><td${r.bedrijf==="Geen bedrijf"?' class="mu"':""}>${esc(r.bedrijf)}</td><td class="nw${r.eigenaar==="Geen eigenaar"?" mu":""}">${esc(r.eigenaar)}</td><td><span class="plfase"><i style="background:${fz[2]}"></i>${esc(fz[1])}</span></td><td class="num">${r.bedrag==null?"—":plEur(r.bedrag)}</td><td class="nw${laat?" laat":r.sluitdatum?"":" mu"}"${laat?' title="Sluitdatum verstreken, kans staat nog open"':""}>${plD(r.sluitdatum)}</td><td class="nw${r.startdatum?"":" mu"}">${plD(r.startdatum)}</td></tr>`}).join("")||`<tr><td colspan="7" class="mu">Geen kansen binnen deze filters.</td></tr>`}</tbody></table></div></div>`;
-  PLI.innerHTML=head+`<div class="dsbody">${PL.err?`<p class="dsmsg">${esc(PL.err)}</p>`:""}${lead}${filters}${kpis}
+  PLI.innerHTML=head(`${rows.length} <small>van ${PL.rows.length} kansen in beeld</small>`,PL.rows.length?rows.length/PL.rows.length*100:0)+`<div class="dsbody">${PL.err?`<p class="dsmsg">${esc(PL.err)}</p>`:""}${lead}${filters}${kpis}
     <div class="plgrid2">
       <div class="dsp"><h3>Per sluitmaand <small>klik op een maand om te filteren</small></h3><div class="plchart" id="plmaand"></div>${zonder?`<p class="plmeta">${zonder} ${zonder===1?"kans heeft":"kansen hebben"} geen sluitdatum en ${zonder===1?"staat":"staan"} niet in deze grafiek.</p>`:""}</div>
       <div class="dsp"><h3>Per fase <small>klik om alleen die fase te tonen</small></h3>${faseItems.length?plHBars(faseItems,"data-plonly"):'<p class="dsleeg">Geen kansen binnen deze filters.</p>'}</div>
@@ -1175,13 +1158,13 @@ function plChart(){
     if(i%every===0)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${plM(o.m)}</text>`});
   el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${PL.f.maat==="aantal"?"Aantal":"Bedrag"} kansen per sluitmaand, gestapeld per fase">${g}</svg>`;
 }
-function plShow(){PLE.hidden=false;document.body.style.overflow="hidden";PLE.scrollTop=0;plRender();if(!PL.rows||Date.now()-PL.at>5*60000)plLoad();const c=document.getElementById("plclose");if(c)c.focus()}
+function plShow(){PLE.hidden=false;document.body.style.overflow="hidden";PLE.scrollTop=0;plRender();if(!PL.rows||Date.now()-PL.at>5*60000)plLoad();const c=PLI.querySelector(".nvb[aria-current]");if(c)c.focus()}
 function plHide(){PLE.hidden=true;document.body.style.overflow="";document.getElementById("plbtn").focus()}
-document.getElementById("plbtn").addEventListener("click",plShow);
 PLI.addEventListener("click",e=>{const c=s=>e.target.closest(s);let b;const f=PL.f;
   if(c("#plclose"))return plHide();
   if(c("#plref"))return plLoad();
   if(c("#plreset")){PL.f=PLDEF();return plRender()}
+  if(c("#plall")){f.fases=f.fases.length===PLF.length?[]:PLF.map(x=>x[0]);plRender();const n=document.getElementById("plall");if(n)n.focus();return}
   if(b=c("[data-plfase]")){const k=b.dataset.plfase;f.fases=f.fases.includes(k)?f.fases.filter(x=>x!==k):PLF.map(x=>x[0]).filter(x=>f.fases.includes(x)||x===k);return plRender()}
   if(b=c("[data-plonly]")){const k=b.dataset.plonly;f.fases=f.fases.length===1&&f.fases[0]===k?PLF.map(x=>x[0]):[k];return plRender()}
   if(b=c("[data-pleig]")){const k=b.dataset.pleig;f.eig=f.eig===k?"":k;return plRender()}
@@ -1196,6 +1179,25 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!PLE.hidden)plHide(
 let plRt;window.addEventListener("resize",()=>{if(PLE.hidden)return;clearTimeout(plRt);plRt=setTimeout(plChart,120)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!PLE.hidden&&Date.now()-PL.at>5*60000)plLoad()});
 plBadge();
+
+/* ---------- Kop: zelfde maat en opzet in Taken, Dagstart en Pipeline ---------- */
+function vHead(o){
+  const l=document.getElementById("logo"),logo=l?l.outerHTML.replace(' id="logo"',""):"";
+  return `<header><div class="wrap"><div class="hero"><div><h1 id="${o.id}">${o.title}</h1><p class="today">${o.sub}</p></div>${logo}</div>
+    <div class="meter"><div class="count">${o.count}</div><div class="bar" role="progressbar" aria-label="${o.barLabel}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(o.bar)}"><span style="width:${Math.max(0,Math.min(100,o.bar))}%"></span></div>${o.slot}${navHtml(o.cur)}</div></div></header>`;
+}
+/* ---------- Menubalk: Taken, Dagstart en Pipeline in elke kop ---------- */
+function navHtml(cur){
+  const ds=!!DS,pl=!!(window.PIPELINE_PREVIEW||(sb&&user)),dot=dsOpen();
+  const b=(k,l,show,extra)=>show?`<button type="button" class="nvb" data-nav="${k}"${cur===k?' aria-current="page"':""}${extra||""}>${l}</button>`:"";
+  return `<nav class="appnav" aria-label="Onderdelen">${b("taken","Taken",true)}${b("ds",`Dagstart${dot?'<span class="dsdot"></span>':""}`,ds,dot?' aria-label="Dagstart, er staan nieuwe voorstellen klaar"':"")}${b("pl","Pipeline",pl)}</nav>`;
+}
+function navGo(k){
+  if((k==="ds"&&!DSE.hidden)||(k==="pl"&&!PLE.hidden))return;
+  DSE.hidden=true;PLE.hidden=true;document.body.style.overflow="";
+  if(k==="ds")dsShow();else if(k==="pl")plShow();else{const t=document.getElementById("navtaken");if(t)t.focus()}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-nav]");if(b)navGo(b.dataset.nav)});
 
 /* account-venster */
 const AC=document.getElementById("acct");
