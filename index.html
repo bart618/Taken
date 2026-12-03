@@ -1044,7 +1044,7 @@ const PLE=document.getElementById("pl"),PLI=document.getElementById("plin");
 const PLF=[["NEW","Nieuw","var(--plc-new)"],["PROSPECT","Prospect","var(--plc-pro)"],["PROPOSAL","Voorstel","var(--plc-vst)"],["NEGOTIATING","Onderhandeling","var(--plc-ond)"],["CLOSED_WON","Gewonnen","var(--plc-won)"],["CLOSED_LOST","Verloren","var(--plc-lost)"]];
 const PLO=["NEW","PROSPECT","PROPOSAL","NEGOTIATING"];
 const plFase=k=>PLF.find(f=>f[0]===k)||[k,k,"var(--muted)"];
-const PLDEF=()=>({fases:PLF.map(f=>f[0]),eig:"",per:"",q:"",maat:"bedrag",maand:""});
+const PLDEF=()=>({fases:PLF.map(f=>f[0]),eig:"",per:"",st:"",q:"",maat:"bedrag",maand:""});
 const PL={rows:null,at:0,err:"",busy:false,f:PLDEF(),sort:{col:"sluitdatum",dir:1}};
 const plEur=v=>"€ "+Math.round(v||0).toLocaleString("nl-NL");
 const plK=v=>v>=1e6?"€"+(v/1e6).toLocaleString("nl-NL",{maximumFractionDigits:1})+"m":v>=1000?"€"+Math.round(v/1000)+"k":"€"+Math.round(v);
@@ -1073,6 +1073,18 @@ function plRows(o={}){
     if(!o.alleEig&&f.eig&&r.eigenaar!==f.eig)return false;
     if(z&&!(r.naam+" "+r.bedrijf).toLowerCase().includes(z))return false;
     if(!o.alleMaanden&&f.maand&&(r.sluitdatum||"").slice(0,7)!==f.maand)return false;
+    if(f.st){const sd=r.startdatum,n=new Date(),ym=(y,m)=>{const x=new Date(y,m,1);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")};
+      let ok;switch(f.st){
+        case"dm":ok=!!sd&&sd.slice(0,7)===ym(n.getFullYear(),n.getMonth());break;
+        case"vm":ok=!!sd&&sd.slice(0,7)===ym(n.getFullYear(),n.getMonth()-1);break;
+        case"dk":{const[a,b]=plQuarter(0);ok=!!sd&&sd>=a&&sd<=b;break}
+        case"vk":{const[a,b]=plQuarter(-1);ok=!!sd&&sd>=a&&sd<=b;break}
+        case"dj":ok=!!sd&&sd.slice(0,4)===y;break;
+        case"vj":ok=!!sd&&sd.slice(0,4)===String(+y-1);break;
+        case"nj":ok=!!sd&&sd.slice(0,4)===String(+y+1);break;
+        case"geen":ok=!sd;break;
+        default:ok=true}
+      if(!ok)return false}
     const d=r.sluitdatum;
     switch(f.per){
       case"dk":{const[a,b]=plQuarter(0);return!!d&&d>=a&&d<=b}
@@ -1099,7 +1111,8 @@ function plRender(){
   const filters=`<div class="dsp plfil" aria-label="Filters">
     <div class="frow"><span class="flabel">Fase</span><button type="button" class="fb plall" id="plall">${f.fases.length===PLF.length?"Alles uit":"Alles aan"}</button>${PLF.map(([k,l,c])=>`<button type="button" class="fb" data-plfase="${k}" aria-pressed="${f.fases.includes(k)}"><i style="background:${c}"></i>${l}</button>`).join("")}</div>
     <div class="frow"><span class="flabel">Eigenaar</span><select id="pleig" aria-label="Eigenaar">${opt("","Alle eigenaren",f.eig)}${eigs.map(e=>opt(e,e,f.eig)).join("")}</select>
-      <select id="plper" aria-label="Sluitdatum">${[["","Alle sluitdatums"],["dk","Dit kwartaal"],["vk","Volgend kwartaal"],["dj","Dit jaar"],["vj","Volgend jaar"],["ver","Verlopen (nog open)"],["geen","Geen sluitdatum"]].map(([v,t])=>opt(v,t,f.per)).join("")}</select></div>
+      <select id="plper" aria-label="Sluitdatum">${[["","Alle sluitdatums"],["dk","Dit kwartaal"],["vk","Volgend kwartaal"],["dj","Dit jaar"],["vj","Volgend jaar"],["ver","Verlopen (nog open)"],["geen","Geen sluitdatum"]].map(([v,t])=>opt(v,t,f.per)).join("")}</select>
+      <select id="plst" aria-label="Startdatum">${[["","Alle startdatums"],["dm","Start deze maand"],["vm","Start vorige maand"],["dk","Start dit kwartaal"],["vk","Start vorig kwartaal"],["vj","Start in "+(new Date().getFullYear()-1)],["dj","Start in "+new Date().getFullYear()],["nj","Start in "+(new Date().getFullYear()+1)],["geen","Geen startdatum"]].map(([v,t])=>opt(v,t,f.st)).join("")}</select></div>
     <div class="frow"><span class="flabel">Zoeken</span><input type="search" id="plq" value="${esc(f.q)}" placeholder="Kans of bedrijf" aria-label="Zoek op kans of bedrijf"></div>
     <div class="frow"><span class="flabel">Tonen</span><button type="button" class="fb" data-plmaat="bedrag" aria-pressed="${f.maat==="bedrag"}">Bedrag</button><button type="button" class="fb" data-plmaat="aantal" aria-pressed="${f.maat==="aantal"}">Aantal</button><button type="button" class="fb reset" id="plreset">Filters wissen</button>${actief}</div>
   </div>`;
@@ -1173,7 +1186,7 @@ PLI.addEventListener("click",e=>{const c=s=>e.target.closest(s);let b;const f=PL
   if(b=c("[data-plmaat]")){f.maat=b.dataset.plmaat;return plRender()}
   if(b=c("[data-plsort]")){const k=b.dataset.plsort;if(PL.sort.col===k)PL.sort.dir*=-1;else PL.sort={col:k,dir:k==="bedrag"?-1:1};plRender();const n=PLI.querySelector(`[data-plsort="${k}"]`);if(n)n.focus();return}
 });
-PLI.addEventListener("change",e=>{if(e.target.id==="pleig"){PL.f.eig=e.target.value;plRender()}else if(e.target.id==="plper"){PL.f.per=e.target.value;plRender()}});
+PLI.addEventListener("change",e=>{if(e.target.id==="pleig"){PL.f.eig=e.target.value;plRender()}else if(e.target.id==="plper"){PL.f.per=e.target.value;plRender()}else if(e.target.id==="plst"){PL.f.st=e.target.value;plRender()}});
 let plQt;PLI.addEventListener("input",e=>{if(e.target.id==="plq"){clearTimeout(plQt);const v=e.target.value;plQt=setTimeout(()=>{PL.f.q=v;plRender()},180)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!PLE.hidden)plHide()});
 let plRt;window.addEventListener("resize",()=>{if(PLE.hidden)return;clearTimeout(plRt);plRt=setTimeout(plChart,120)});
