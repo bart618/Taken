@@ -426,6 +426,7 @@ textarea{display:block;width:100%;max-width:72ch;font:inherit;font-size:14px;pad
 .plk span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--muted)}
 .plk b{font-family:Sora,"Rethink Sans",system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
 .plk small{font-size:13px;color:var(--muted)}
+.plk .plgw strong{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .pllead{margin:0;font-size:15px;color:var(--muted)}
 .pllead b{color:var(--text);font-weight:600}
 .plfil{display:flex;flex-direction:column;gap:8px}
@@ -461,6 +462,17 @@ textarea{display:block;width:100%;max-width:72ch;font:inherit;font-size:14px;pad
 .pltbl .laat{color:var(--lateText);font-weight:600}
 .plfase{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .plfase i{width:8px;height:8px;border-radius:50%}
+.plprog{display:flex;flex-direction:column;gap:10px}
+.plprog .frow{display:flex;gap:6px;flex-wrap:wrap}
+.plyrs{display:flex;flex-wrap:wrap;gap:10px 22px}
+.plyr{display:flex;flex-direction:column;gap:2px}
+.plyr small{font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;color:var(--muted)}
+.plyr b{font-family:Sora,"Rethink Sans",system-ui,sans-serif;font-weight:600;font-size:20px;font-variant-numeric:tabular-nums}
+.plyr.plsom{padding-left:22px;border-left:1px solid var(--line)}
+.pljr{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.pljr b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.plleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.plchart .plnu{fill:var(--line);opacity:.5}
 .plmeta{font-size:13px;color:var(--muted);font-weight:400;font-family:"Rethink Sans",system-ui,sans-serif}
 @media (max-width:600px){.plk b{font-size:20px}.plhr{grid-template-columns:minmax(70px,100px) minmax(0,1fr) auto}}
 </style>
@@ -1041,10 +1053,10 @@ loadDagstart();
 
 /* ---------- Pipeline: kansen live uit Twenty (Edge Function twenty-pipeline) ---------- */
 const PLE=document.getElementById("pl"),PLI=document.getElementById("plin");
-const PLF=[["NEW","Nieuw","var(--plc-new)"],["PROSPECT","Prospect","var(--plc-pro)"],["PROPOSAL","Voorstel","var(--plc-vst)"],["NEGOTIATING","Onderhandeling","var(--plc-ond)"],["CLOSED_WON","Gewonnen","var(--plc-won)"],["CLOSED_LOST","Verloren","var(--plc-lost)"]];
+const PLF=[["NEW","Nieuw","var(--plc-new)",5],["PROSPECT","Prospect","var(--plc-pro)",10],["PROPOSAL","Voorstel","var(--plc-vst)",25],["NEGOTIATING","Onderhandeling","var(--plc-ond)",50],["CLOSED_WON","Gewonnen","var(--plc-won)",100],["CLOSED_LOST","Verloren","var(--plc-lost)",0]];
 const PLO=["NEW","PROSPECT","PROPOSAL","NEGOTIATING"];
-const plFase=k=>PLF.find(f=>f[0]===k)||[k,k,"var(--muted)"];
-const PLDEF=()=>({fases:PLF.map(f=>f[0]),eig:"",per:"",st:"",q:"",maat:"bedrag",maand:""});
+const plFase=k=>PLF.find(f=>f[0]===k)||[k,k,"var(--muted)",0];
+const PLDEF=()=>({fases:PLF.map(f=>f[0]),eig:"",per:"",st:"",q:"",maat:"bedrag",maand:"",prog:"gew"});
 const PL={rows:null,at:0,err:"",busy:false,f:PLDEF(),sort:{col:"sluitdatum",dir:1}};
 const plEur=v=>"€ "+Math.round(v||0).toLocaleString("nl-NL");
 const plK=v=>v>=1e6?"€"+(v/1e6).toLocaleString("nl-NL",{maximumFractionDigits:1})+"m":v>=1000?"€"+Math.round(v/1000)+"k":"€"+Math.round(v);
@@ -1095,6 +1107,24 @@ function plRows(o={}){
       case"geen":return!d;
       default:return true}
   })}
+/* Omzetprognose: bedrag × kans van de fase, gelijk verdeeld over de projectduur vanaf de startmaand */
+const plPct=(r,vol)=>r.fase==="CLOSED_LOST"?0:vol?100:(plFase(r.fase)[3]||0);
+const plDuur=r=>Math.max(1,Math.round(+r.duur||1));
+const plAddM=(ym,i)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const plGew=r=>(r.bedrag||0)*plPct(r)/100;
+function plProg(rows,vol){
+  const m=new Map(),info={zonderDuur:0,zonderStart:0,zonderBedrag:0,tot:0},nu=isoDag(new Date()).slice(0,7);
+  rows.forEach(r=>{
+    if(r.fase==="CLOSED_LOST")return;
+    if(!r.bedrag){info.zonderBedrag++;return}
+    const st=(r.startdatum||r.sluitdatum||"").slice(0,7);if(!st){info.zonderStart++;return}
+    if(!(+r.duur>0))info.zonderDuur++;
+    const n=plDuur(r),pm=r.bedrag*plPct(r,vol)/100/n;if(!pm)return;
+    for(let i=0;i<n;i++){const k=plAddM(st,i);if(k<nu)continue;const o=m.get(k)||{m:k,tot:0,p:{}};o.p[r.fase]=(o.p[r.fase]||0)+pm;o.tot+=pm;m.set(k,o);info.tot+=pm}});
+  if(!m.size)return{data:[],info};
+  const ks=[...m.keys()].sort(),data=[];
+  for(let k=nu;k<=ks[ks.length-1];k=plAddM(k,1))data.push(m.get(k)||{m:k,tot:0,p:{}});
+  return{data,info}}
 function plHBars(items,attr){
   const max=Math.max(...items.map(x=>x.v),0)||1;
   return`<div class="plh">${items.map(x=>`<button type="button" class="plhr${x.dim?" dim":""}" ${attr}="${esc(x.key)}" aria-label="${esc(x.label)}: ${esc(plFmt(x.v))}, ${x.n} kansen"><span class="l">${esc(x.label)}</span><span class="trk"><i style="width:${Math.max(1,x.v/max*100)}%;background:${x.c}"></i></span><span class="v">${esc(plFmt(x.v))} <small>· ${x.n}</small></span></button>`).join("")}</div>`}
@@ -1117,15 +1147,16 @@ function plRender(){
     <div class="frow"><span class="flabel">Tonen</span><button type="button" class="fb" data-plmaat="bedrag" aria-pressed="${f.maat==="bedrag"}">Bedrag</button><button type="button" class="fb" data-plmaat="aantal" aria-pressed="${f.maat==="aantal"}">Aantal</button><button type="button" class="fb reset" id="plreset">Filters wissen</button>${actief}</div>
   </div>`;
   const wr=won.length+lost.length;
-  const pk=(l,v,sub)=>`<div class="plk"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
+  const pk=(l,v,sub,gw)=>`<div class="plk"><span>${l}</span><b>${v}</b>${gw==null?"":`<small class="plgw">gewogen <strong>${plEur(gw)}</strong></small>`}<small>${sub}</small></div>`;
+  const gws=a=>plSum(a,plGew),pcts=ks=>ks.map(k=>plFase(k)[3]+"%").join(" / ");
   const nk=n=>`${n} ${n===1?"kans":"kansen"}`,fn=k=>plFase(k)[1],aan=k=>f.fases.includes(k);
   const selOpen=PLO.filter(aan),selLate=["PROPOSAL","NEGOTIATING"].filter(aan);
   const t1=pk("Open pipeline",selOpen.length?plEur(plSum(open,r=>r.bedrag||0)):"—",
-    !selOpen.length?"geen open fase gekozen":selOpen.length===PLO.length?nk(open.length)+" open":nk(open.length)+" · "+selOpen.map(fn).join(", "));
+    !selOpen.length?"geen open fase gekozen":selOpen.length===PLO.length?nk(open.length)+" open":nk(open.length)+" · "+selOpen.map(fn).join(", "),selOpen.length?gws(open):null);
   const t2=pk(selLate.length===1?fn(selLate[0]):"Voorstel en onderhandeling",selLate.length?plEur(plSum(late,r=>r.bedrag||0)):"—",
-    !selLate.length?"fase staat uit":selLate.length===2?nk(late.length)+" in de laatste fases":nk(late.length));
+    !selLate.length?"fase staat uit":(selLate.length===2?nk(late.length)+" in de laatste fases":nk(late.length))+" · kans "+pcts(selLate),selLate.length?gws(late):null);
   const t3=pk("Gewonnen",aan("CLOSED_WON")?plEur(plSum(won,r=>r.bedrag||0)):"—",
-    !aan("CLOSED_WON")?"fase staat uit":nk(won.length)+(aan("CLOSED_LOST")&&wr?" · winratio "+Math.round(won.length/wr*100)+"%":""));
+    !aan("CLOSED_WON")?"fase staat uit":nk(won.length)+" · kans 100%"+(aan("CLOSED_LOST")&&wr?" · winratio "+Math.round(won.length/wr*100)+"%":""),aan("CLOSED_WON")?gws(won):null);
   const t4=pk("Verloren",aan("CLOSED_LOST")?plEur(plSum(lost,r=>r.bedrag||0)):"—",!aan("CLOSED_LOST")?"fase staat uit":nk(lost.length));
   const kt=t1+t2+t3+t4;
   const kpis=`<div class="plkpis">${kt}</div>`;
@@ -1136,19 +1167,20 @@ function plRender(){
   const eigMap=new Map();rows.filter(r=>PLO.includes(r.fase)).forEach(r=>{const o=eigMap.get(r.eigenaar)||{key:r.eigenaar,label:r.eigenaar,c:"var(--accent)",v:0,n:0};o.v+=plVal(r);o.n++;eigMap.set(r.eigenaar,o)});
   const eigItems=[...eigMap.values()].sort((a,b)=>b.v-a.v).map(o=>({...o,dim:!!f.eig&&f.eig!==o.key}));
   const s=PL.sort,ord=Object.fromEntries(PLF.map((x,i)=>[x[0],i]));
-  const kv=r=>s.col==="fase"?ord[r.fase]:r[s.col];
+  const kv=r=>s.col==="fase"?ord[r.fase]:s.col==="gewogen"?(r.bedrag==null?null:plGew(r)):s.col==="duur"?(+r.duur>0?+r.duur:null):r[s.col];
   const sorted=rows.slice().sort((a,b)=>{const va=kv(a),vb=kv(b),na=va==null||va==="",nb=vb==null||vb==="";if(na!==nb)return na?1:-1;return(typeof va==="number"?va-vb:String(va).localeCompare(String(vb),"nl"))*s.dir});
   const vandaag=isoDag(new Date());
   const th=(c,t,cls)=>`<th${cls?` class="${cls}"`:""} aria-sort="${s.col===c?(s.dir>0?"ascending":"descending"):"none"}"><button type="button" data-plsort="${c}">${t}${s.col===c?(s.dir>0?" ↑":" ↓"):""}</button></th>`;
-  const tabel=`<div class="dsp"><h3>Kansen <small>${rows.length} van ${PL.rows.length} · totaal ${plEur(plSum(rows,r=>r.bedrag||0))}</small></h3><div class="pltbl"><table><thead><tr>${th("naam","Kans")}${th("bedrijf","Bedrijf")}${th("eigenaar","Eigenaar")}${th("fase","Fase")}${th("bedrag","Bedrag","num")}${th("sluitdatum","Sluitdatum")}${th("startdatum","Start")}</tr></thead><tbody>${sorted.map(r=>{const fz=plFase(r.fase),laat=r.sluitdatum&&r.sluitdatum<vandaag&&PLO.includes(r.fase);return`<tr><td>${esc(r.naam)}</td><td${r.bedrijf==="Geen bedrijf"?' class="mu"':""}>${esc(r.bedrijf)}</td><td class="nw${r.eigenaar==="Geen eigenaar"?" mu":""}">${esc(r.eigenaar)}</td><td><span class="plfase"><i style="background:${fz[2]}"></i>${esc(fz[1])}</span></td><td class="num">${r.bedrag==null?"—":plEur(r.bedrag)}</td><td class="nw${laat?" laat":r.sluitdatum?"":" mu"}"${laat?' title="Sluitdatum verstreken, kans staat nog open"':""}>${plD(r.sluitdatum)}</td><td class="nw${r.startdatum?"":" mu"}">${plD(r.startdatum)}</td></tr>`}).join("")||`<tr><td colspan="7" class="mu">Geen kansen binnen deze filters.</td></tr>`}</tbody></table></div></div>`;
+  const tabel=`<div class="dsp"><h3>Kansen <small>${rows.length} van ${PL.rows.length} · totaal ${plEur(plSum(rows,r=>r.bedrag||0))}</small></h3><div class="pltbl"><table><thead><tr>${th("naam","Kans")}${th("bedrijf","Bedrijf")}${th("eigenaar","Eigenaar")}${th("fase","Fase")}${th("bedrag","Bedrag","num")}${th("sluitdatum","Sluitdatum")}${th("startdatum","Start")}${th("duur","Duur","num")}${th("gewogen","Gewogen","num")}</tr></thead><tbody>${sorted.map(r=>{const fz=plFase(r.fase),laat=r.sluitdatum&&r.sluitdatum<vandaag&&PLO.includes(r.fase);return`<tr><td>${esc(r.naam)}</td><td${r.bedrijf==="Geen bedrijf"?' class="mu"':""}>${esc(r.bedrijf)}</td><td class="nw${r.eigenaar==="Geen eigenaar"?" mu":""}">${esc(r.eigenaar)}</td><td><span class="plfase"><i style="background:${fz[2]}"></i>${esc(fz[1])}</span></td><td class="num">${r.bedrag==null?"—":plEur(r.bedrag)}</td><td class="nw${laat?" laat":r.sluitdatum?"":" mu"}"${laat?' title="Sluitdatum verstreken, kans staat nog open"':""}>${plD(r.sluitdatum)}</td><td class="nw${r.startdatum?"":" mu"}">${plD(r.startdatum)}</td><td class="num${+r.duur>0?"":" mu"}"${+r.duur>0?"":' title="Geen projectduur in Twenty, telt als 1 maand"'}>${+r.duur>0?plDuur(r)+" mnd":"—"}</td><td class="num${r.bedrag==null?" mu":""}" title="${plPct(r)}% kans">${r.bedrag==null?"—":plEur(plGew(r))}</td></tr>`}).join("")||`<tr><td colspan="9" class="mu">Geen kansen binnen deze filters.</td></tr>`}</tbody></table></div></div>`;
   PLI.innerHTML=head(`${rows.length} <small>van ${PL.rows.length} kansen in beeld</small>`,PL.rows.length?rows.length/PL.rows.length*100:0)+`<div class="dsbody">${PL.err?`<p class="dsmsg">${esc(PL.err)}</p>`:""}${lead}${filters}${kpis}
+    ${plProgPanel(rows)}
     <div class="plgrid2">
       <div class="dsp"><h3>Per sluitmaand <small>klik op een maand om te filteren</small></h3><div class="plchart" id="plmaand"></div>${zonder?`<p class="plmeta">${zonder} ${zonder===1?"kans heeft":"kansen hebben"} geen sluitdatum en ${zonder===1?"staat":"staan"} niet in deze grafiek.</p>`:""}</div>
       <div class="dsp"><h3>Per fase <small>klik om alleen die fase te tonen</small></h3>${faseItems.length?plHBars(faseItems,"data-plonly"):'<p class="dsleeg">Geen kansen binnen deze filters.</p>'}</div>
     </div>
     <div class="dsp"><h3>Open pipeline per eigenaar <small>klik op een naam om te filteren</small></h3>${eigItems.length?plHBars(eigItems,"data-pleig"):'<p class="dsleeg">Geen open kansen binnen deze filters.</p>'}</div>
     ${tabel}</div>`;
-  plChart();
+  plChart();plProgChart();
   if(actId){const el=document.getElementById(actId);if(el){el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 function plChart(){
@@ -1171,6 +1203,39 @@ function plChart(){
     if(i%every===0)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${plM(o.m)}</text>`});
   el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${PL.f.maat==="aantal"?"Aantal":"Bedrag"} kansen per sluitmaand, gestapeld per fase">${g}</svg>`;
 }
+function plProgPanel(rows){
+  const vol=PL.f.prog==="vol",{data,info}=plProg(rows,vol),nu=isoDag(new Date()).slice(0,7),y=+nu.slice(0,4);
+  const som=f=>plSum(data.filter(f),o=>o.tot),k12=som(o=>o.m>=nu&&o.m<plAddM(nu,12));
+  const eind=plAddM(nu,12),na=som(o=>o.m>=eind),mr=m=>plM(m).replace(" "," '");
+  const jaren=[...new Set(data.map(o=>o.m.slice(0,4)))].map(j=>`<span>${j}: <b>${plEur(som(o=>o.m.slice(0,4)===j))}</b></span>`).join("");
+  const blok=(l,v,t)=>`<span class="plyr"${t?` title="${t}"`:""}><small>${l}</small><b>${plEur(v)}</b></span>`;
+  const leg=PLF.filter(x=>x[0]!=="CLOSED_LOST").map(([k,l,c,p])=>`<span class="plfase"><i style="background:${c}"></i>${l} ${vol&&k!=="CLOSED_WON"?"100":p}%</span>`).join("");
+  const meta=[info.zonderDuur?`${info.zonderDuur} ${info.zonderDuur===1?"kans heeft":"kansen hebben"} geen projectduur en ${info.zonderDuur===1?"telt":"tellen"} als 1 maand.`:"",
+    info.zonderBedrag?`${info.zonderBedrag} ${info.zonderBedrag===1?"kans heeft":"kansen hebben"} geen bedrag.`:"",
+    info.zonderStart?`${info.zonderStart} zonder start- of sluitdatum ${info.zonderStart===1?"staat":"staan"} er niet in.`:""].filter(Boolean).join(" ");
+  return`<div class="dsp plprog"><h3>Omzetprognose per maand <small>vanaf ${mr(nu)} · ${vol?"als alle open kansen worden gewonnen":"gewogen naar de kans per fase"}, verdeeld over de projectduur · volgt de filters</small></h3>
+    <div class="frow"><button type="button" class="fb" data-plprog="gew" aria-pressed="${!vol}">Gewogen</button><button type="button" class="fb" data-plprog="vol" aria-pressed="${vol}">Alles gewonnen</button></div>
+    <div class="plyrs">${blok("Komende 12 maanden",k12,mr(nu)+" t/m "+mr(plAddM(nu,11)))}${na>=0.5?blok("Daarna, vanaf "+mr(eind),na):""}<span class="plyr plsom"><small>Totaal</small><b>${plEur(info.tot)}</b></span></div>
+    <div class="pljr">Per kalenderjaar: ${jaren}</div>
+    <div class="plchart" id="plprog"></div><div class="plleg">${leg}</div>${meta?`<p class="plmeta">${meta}</p>`:""}</div>`}
+function plProgChart(){
+  const el=document.getElementById("plprog");if(!el)return;
+  const vol=PL.f.prog==="vol",{data}=plProg(plRows(),vol),nu=isoDag(new Date()).slice(0,7);
+  if(!data.length){el.innerHTML='<p class="dsleeg">Geen kansen met bedrag binnen deze filters.</p>';return}
+  const W=Math.max(260,el.clientWidth||700),H=240,mb=24,mt=20,mr=4;
+  const max=Math.max(...data.map(o=>o.tot))||1,pw=Math.pow(10,Math.floor(Math.log10(max/4))),q=max/4/pw,step=(q<=1?1:q<=2?2:q<=5?5:10)*pw,topv=Math.ceil(max/step)*step;
+  const ticks=[];for(let v=0;v<=topv+1e-9;v+=step)ticks.push(v);
+  const ml=Math.max(...ticks.map(v=>plK(v).length))*7+10;
+  const y=v=>H-mb-(v/topv)*(H-mb-mt),band=(W-ml-mr)/data.length,bw=Math.min(52,band*.68),every=Math.max(1,Math.ceil(46/band));
+  let g=ticks.map(v=>`<line class="gl" x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${plK(v)}</text>`).join("");
+  data.forEach((o,i)=>{const x=ml+band*i+(band-bw)/2,cur=o.m===nu;let acc=0;
+    if(cur)g+=`<rect class="plnu" x="${ml+band*i}" y="${mt-14}" width="${band}" height="${H-mb-mt+14}"/>`;
+    PLF.forEach(([k,l,c])=>{const v=o.p[k]||0;if(!v)return;const y1=y(acc+v),h=y(acc)-y1;acc+=v;
+      g+=`<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0,h)}" style="fill:${c}"><title>${plM(o.m)} · ${l}: ${plEur(v)}</title></rect>`});
+    if(bw>=30&&o.tot)g+=`<text class="tot" x="${x+bw/2}" y="${y(o.tot)-6}" text-anchor="middle">${plK(o.tot)}</text>`;
+    if(i%every===0||cur)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle"${cur?' class="tot"':""}>${plM(o.m)}</text>`});
+  el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Omzetprognose per maand${vol?", als alles wordt gewonnen":", gewogen"}">${g}</svg>`;
+}
 function plShow(){PLE.hidden=false;document.body.style.overflow="hidden";PLE.scrollTop=0;plRender();if(!PL.rows||Date.now()-PL.at>5*60000)plLoad();const c=PLI.querySelector(".nvb[aria-current]");if(c)c.focus()}
 function plHide(){PLE.hidden=true;document.body.style.overflow="";document.getElementById("plbtn").focus()}
 PLI.addEventListener("click",e=>{const c=s=>e.target.closest(s);let b;const f=PL.f;
@@ -1184,12 +1249,13 @@ PLI.addEventListener("click",e=>{const c=s=>e.target.closest(s);let b;const f=PL
   if(b=c("[data-plmaand]")){const m=b.dataset.plmaand;f.maand=f.maand===m?"":m;return plRender()}
   if(b=c("[data-plclr]")){f[b.dataset.plclr]="";return plRender()}
   if(b=c("[data-plmaat]")){f.maat=b.dataset.plmaat;return plRender()}
-  if(b=c("[data-plsort]")){const k=b.dataset.plsort;if(PL.sort.col===k)PL.sort.dir*=-1;else PL.sort={col:k,dir:k==="bedrag"?-1:1};plRender();const n=PLI.querySelector(`[data-plsort="${k}"]`);if(n)n.focus();return}
+  if(b=c("[data-plprog]")){f.prog=b.dataset.plprog;plRender();const n=PLI.querySelector(`[data-plprog="${f.prog}"]`);if(n)n.focus();return}
+  if(b=c("[data-plsort]")){const k=b.dataset.plsort;if(PL.sort.col===k)PL.sort.dir*=-1;else PL.sort={col:k,dir:k==="bedrag"||k==="gewogen"?-1:1};plRender();const n=PLI.querySelector(`[data-plsort="${k}"]`);if(n)n.focus();return}
 });
 PLI.addEventListener("change",e=>{if(e.target.id==="pleig"){PL.f.eig=e.target.value;plRender()}else if(e.target.id==="plper"){PL.f.per=e.target.value;plRender()}else if(e.target.id==="plst"){PL.f.st=e.target.value;plRender()}});
 let plQt;PLI.addEventListener("input",e=>{if(e.target.id==="plq"){clearTimeout(plQt);const v=e.target.value;plQt=setTimeout(()=>{PL.f.q=v;plRender()},180)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!PLE.hidden)plHide()});
-let plRt;window.addEventListener("resize",()=>{if(PLE.hidden)return;clearTimeout(plRt);plRt=setTimeout(plChart,120)});
+let plRt;window.addEventListener("resize",()=>{if(PLE.hidden)return;clearTimeout(plRt);plRt=setTimeout(()=>{plChart();plProgChart()},120)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!PLE.hidden&&Date.now()-PL.at>5*60000)plLoad()});
 plBadge();
 
