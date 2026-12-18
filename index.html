@@ -406,9 +406,9 @@ textarea{display:block;width:100%;max-width:72ch;font:inherit;font-size:14px;pad
 @media (max-width:860px){.dsgrid{grid-template-columns:1fr}}
 @media (max-width:560px){.dspros{grid-template-columns:1fr}.dsbody{padding:14px}}
 /* ---------- Pipeline ---------- */
-:root{--plc-new:#9C93A6;--plc-pro:#CF9FC8;--plc-vst:#8E5A94;--plc-ond:#57305C;--plc-won:#A9BD3E;--plc-lost:#D8CCD6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--plc-new:#8C8496;--plc-vst:#B07DB6;--plc-ond:#E7CDE3;--plc-won:#C4D767;--plc-lost:#55465A}}
-:root[data-theme="dark"]{--plc-new:#8C8496;--plc-vst:#B07DB6;--plc-ond:#E7CDE3;--plc-won:#C4D767;--plc-lost:#55465A}
+:root{--plc-new:#9C93A6;--plc-pro:#CF9FC8;--plc-demo:#AF7DB0;--plc-vst:#8E5A94;--plc-ond:#57305C;--plc-won:#A9BD3E;--plc-lost:#D8CCD6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--plc-new:#8C8496;--plc-demo:#C192C4;--plc-vst:#B07DB6;--plc-ond:#E7CDE3;--plc-won:#C4D767;--plc-lost:#55465A}}
+:root[data-theme="dark"]{--plc-new:#8C8496;--plc-demo:#C192C4;--plc-vst:#B07DB6;--plc-ond:#E7CDE3;--plc-won:#C4D767;--plc-lost:#55465A}
 .appnav{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--aub2);flex:none}
 .nvb{position:relative;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--off);border:0;border-radius:999px;padding:6px 15px;min-height:34px;cursor:pointer}
 .nvb[hidden]{display:none}
@@ -1053,8 +1053,8 @@ loadDagstart();
 
 /* ---------- Pipeline: kansen live uit Twenty (Edge Function twenty-pipeline) ---------- */
 const PLE=document.getElementById("pl"),PLI=document.getElementById("plin");
-const PLF=[["NEW","Nieuw","var(--plc-new)",5],["PROSPECT","Prospect","var(--plc-pro)",10],["PROPOSAL","Voorstel","var(--plc-vst)",25],["NEGOTIATING","Onderhandeling","var(--plc-ond)",50],["CLOSED_WON","Gewonnen","var(--plc-won)",100],["CLOSED_LOST","Verloren","var(--plc-lost)",0]];
-const PLO=["NEW","PROSPECT","PROPOSAL","NEGOTIATING"];
+const PLF=[["NEW","Nieuw","var(--plc-new)",5],["PROSPECT","Prospect","var(--plc-pro)",25],["DEMO","Demo","var(--plc-demo)",45],["PROPOSAL","Voorstel","var(--plc-vst)",75],["NEGOTIATING","Onderhandeling","var(--plc-ond)",90],["CLOSED_WON","Gewonnen","var(--plc-won)",100],["CLOSED_LOST","Verloren","var(--plc-lost)",0]];
+const PLO=["NEW","PROSPECT","DEMO","PROPOSAL","NEGOTIATING"];
 const plFase=k=>PLF.find(f=>f[0]===k)||[k,k,"var(--muted)",0];
 const PLDEF=()=>({fases:PLF.map(f=>f[0]),eig:"",per:"",st:"",q:"",maat:"bedrag",maand:"",prog:"gew"});
 const PL={rows:null,at:0,err:"",busy:false,f:PLDEF(),sort:{col:"sluitdatum",dir:1}};
